@@ -7,7 +7,7 @@ class SolutionTemplate:
         self.part = args.part # Part of the challenge
         self.loglevel = args.loglevel # Logging output flag {0: solution, 1: info, 2: debug}
     
-    def input(self, filename: str):
+    def input(self, filename: str) -> int:
         raise NotImplementedError()
 
 
@@ -65,18 +65,31 @@ def main(args):
         
         # Process all public inputs
         for filename in filter(lambda i: "public" in i, inputs):
+            filepath = f"{challenge_dir}/inputs/{filename}"
+            print(f"{filepath}: Processing results...")
+
             solution = s.Solution(args)
-            filename = f"{challenge_dir}/inputs/{filename}"
-            print(f"{filename}: Processing results...")
-            solution.input(filename)
+            output = solution.input(filepath)
+
+            # Verify that the output is correct
+            with open(f"{challenge_dir}/outputs/{args.part}/{filename.replace('.in', '.out')}") as file:
+                correct_output = int(file.readline().rstrip())
+
+            if output == correct_output:
+                print(f"{filepath}: " + '\033[32m' + f"The solution is correct!" + '\033[m')
+            else:
+                print(f"{filepath}: " + '\033[31m' + f"The solution is incorrect." + '\033[m')
+            
             print(100*'=')
         
         # Process all private inputs
         for filename in filter(lambda i: "public" not in i, inputs):
+            filepath = f"{challenge_dir}/inputs/{filename}"
+            print(f"{filepath}: Processing results...")
+
             solution = s.Solution(args)
-            filename = f"{challenge_dir}/inputs/{filename}"
-            print(f"{filename}: Processing results...")
-            solution.input(filename)
+            output = solution.input(filepath)
+
             print(100*'=')
 
 

@@ -25,6 +25,8 @@ class Solution(SolutionTemplate):
         
         print(f"{filename}: The actual password to open the door is {self.password}.")
 
+        return self.password
+
 
     def rotate(self, direction, distance):
         current = self.position # Save current dial position

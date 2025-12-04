@@ -28,6 +28,8 @@ class Solution(SolutionTemplate):
                     print(f"Range {rng} contains no invalid IDs.")
         
         print(f"{filename}: The total sum of invidalid IDs is {self.total}.")
+        
+        return self.total
 
 
     def generate_invalid_ids(self, min, max):
