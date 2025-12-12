@@ -7,16 +7,16 @@ class Solution(SolutionTemplate):
 
     def input(self, filename):
         with open(filename) as file:
-            content = file.read().rstrip()
+            inputs = file.read().rstrip()
 
         if self.part == 1:
-            self.solve()
+            self.solve(inputs)
         elif self.part == 2:
-            self.solve()
+            self.solve(inputs)
         
-        print(f"{filename}: Solution is: {self.solution}.")
+        print(f"{filename}: Solution is {self.solution}.")
 
         return self.solution
     
-    def solve(self):
-        return 0
+    def solve(self, inputs: str):
+        pass
