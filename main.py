@@ -1,7 +1,6 @@
 import argparse
 import importlib
 import os
-from importlib.machinery import SourceFileLoader
 
 
 class SolutionTemplate:
