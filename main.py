@@ -1,4 +1,5 @@
 import argparse
+import importlib
 import os
 from importlib.machinery import SourceFileLoader
 
@@ -27,14 +28,14 @@ def parse_args():
 
 
 def run(args):
-    # Load Solution class for the specified year and challenge
-    challenge_dir = f"{args.year}-{args.challenge:02d}"
-    s = SourceFileLoader("solution",f"{challenge_dir}/solution.py").load_module()
+    # Load module for the specified year and challenge
+    challenge_dir = f"solutions/aoc{args.year}/day{args.challenge:02d}"
+    s = importlib.import_module(f"solutions.aoc{args.year}.day{args.challenge:02d}.solution")
 
     if args.input:
         # Process input file passed as argument
         solution = s.Solution(args)
-        filename = f"{challenge_dir}/inputs/{args.input}.in"
+        filename = f"AoC {args.year}/inputs/{args.input}.in"
         print(f"{filename}.in: Processing results...")
         solution.input(filename)
     else:
