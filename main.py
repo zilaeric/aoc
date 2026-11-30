@@ -21,7 +21,6 @@ def parse_args():
     run_parser.add_argument("year", type=str, help="Advent of Code edition (e.g. '2025')")
     run_parser.add_argument("challenge", type=int, help="challenge identifier (e.g. '4')")
     run_parser.add_argument("part", type=int, choices=[1,2], help="part of challenge identifier (e.g. '1')")
-    run_parser.add_argument("-i", "--input", type=str, required=False, help="input file identifier (e.g. 'public')")
     run_parser.add_argument("-ll", "--loglevel", type=int, required=False, default=0, help="logging level {'0': only solution, '1': info, '2': debug}")
 
     return parser.parse_args()
@@ -32,44 +31,37 @@ def run(args):
     challenge_dir = f"solutions/aoc{args.year}/day{args.challenge:02d}"
     s = importlib.import_module(f"solutions.aoc{args.year}.day{args.challenge:02d}.solution")
 
-    if args.input:
-        # Process input file passed as argument
+    # Process all input files from the /inputs/ directory
+    inputs = os.listdir(f"{challenge_dir}/inputs")
+    
+    # Process all public inputs
+    for filename in filter(lambda i: "public" in i, inputs):
+        filepath = f"{challenge_dir}/inputs/{filename}"
+        print(f"{filepath}: Processing results...")
+
         solution = s.Solution(args)
-        filename = f"AoC {args.year}/inputs/{args.input}.in"
-        print(f"{filename}.in: Processing results...")
-        solution.input(filename)
-    else:
-        # Process all input files from the /inputs/ directory
-        inputs = os.listdir(f"{challenge_dir}/inputs")
+        output = solution.input(filepath)
+
+        # Verify that the output is correct
+        with open(f"{challenge_dir}/outputs/{args.part}/{filename.replace('.in', '.out')}") as file:
+            correct_output = int(file.readline().rstrip())
+
+        if output == correct_output:
+            print(f"{filepath}: " + '\033[32m' + f"The solution is correct!" + '\033[m')
+        else:
+            print(f"{filepath}: " + '\033[31m' + f"The solution is incorrect." + '\033[m')
         
-        # Process all public inputs
-        for filename in filter(lambda i: "public" in i, inputs):
-            filepath = f"{challenge_dir}/inputs/{filename}"
-            print(f"{filepath}: Processing results...")
+        print(100*'=')
+    
+    # Process all private inputs
+    for filename in filter(lambda i: "public" not in i, inputs):
+        filepath = f"{challenge_dir}/inputs/{filename}"
+        print(f"{filepath}: Processing results...")
 
-            solution = s.Solution(args)
-            output = solution.input(filepath)
+        solution = s.Solution(args)
+        output = solution.input(filepath)
 
-            # Verify that the output is correct
-            with open(f"{challenge_dir}/outputs/{args.part}/{filename.replace('.in', '.out')}") as file:
-                correct_output = int(file.readline().rstrip())
-
-            if output == correct_output:
-                print(f"{filepath}: " + '\033[32m' + f"The solution is correct!" + '\033[m')
-            else:
-                print(f"{filepath}: " + '\033[31m' + f"The solution is incorrect." + '\033[m')
-            
-            print(100*'=')
-        
-        # Process all private inputs
-        for filename in filter(lambda i: "public" not in i, inputs):
-            filepath = f"{challenge_dir}/inputs/{filename}"
-            print(f"{filepath}: Processing results...")
-
-            solution = s.Solution(args)
-            output = solution.input(filepath)
-
-            print(100*'=')
+        print(100*'=')
 
 
 if __name__ == "__main__":
