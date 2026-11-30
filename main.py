@@ -2,6 +2,7 @@ import argparse
 import os
 from importlib.machinery import SourceFileLoader
 
+
 class SolutionTemplate:
     def __init__(self, args):
         self.part = args.part # Part of the challenge
@@ -13,44 +14,21 @@ class SolutionTemplate:
 
 def parse_args():
     parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
-    parser.add_argument(
-        "year",
-        type=str,
-        default='2025',
-        help="Advent of Code edition (e.g. '2025')"
-    )
-    parser.add_argument(
-        "challenge",
-        type=str,
-        help="challenge identifier (e.g. '04')"
-    )
-    parser.add_argument(
-        "part",
-        type=int,
-        choices=[1,2],
-        help="part of challenge identifier (e.g. '1')"
-    )
-    parser.add_argument(
-        "-i", "--input",
-        type=str,
-        required=False,
-        help="input file identifier (e.g. 'public')",
-    )
-    parser.add_argument(
-        "-ll", "--loglevel",
-        type=int,
-        required=False,
-        default=0,
-        help="logging level {'0': only solution, '1': info, '2': debug}"
-    )
+    run_parser = subparsers.add_parser("run", help="run a solution")
+    run_parser.add_argument("year", type=str, help="Advent of Code edition (e.g. '2025')")
+    run_parser.add_argument("challenge", type=int, help="challenge identifier (e.g. '4')")
+    run_parser.add_argument("part", type=int, choices=[1,2], help="part of challenge identifier (e.g. '1')")
+    run_parser.add_argument("-i", "--input", type=str, required=False, help="input file identifier (e.g. 'public')")
+    run_parser.add_argument("-ll", "--loglevel", type=int, required=False, default=0, help="logging level {'0': only solution, '1': info, '2': debug}")
 
     return parser.parse_args()
 
 
-def main(args):
+def run(args):
     # Load Solution class for the specified year and challenge
-    challenge_dir = f"{args.year}-{args.challenge}"
+    challenge_dir = f"{args.year}-{args.challenge:02d}"
     s = SourceFileLoader("solution",f"{challenge_dir}/solution.py").load_module()
 
     if args.input:
@@ -95,4 +73,5 @@ def main(args):
 
 if __name__ == "__main__":
     args = parse_args()
-    main(args)
+    if args.command == "run":
+        run(args)
