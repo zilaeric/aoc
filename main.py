@@ -38,8 +38,15 @@ def run(args):
         filepath = f"{challenge_dir}/inputs/{filename}"
         print(f"{filepath}: Processing results...")
 
-        solution = s.Solution(args)
-        output = solution.input(filepath)
+        # Call relevant puzzle solver
+        try:
+            text = open(filepath).read().rstrip()
+            solve = getattr(s, f"part{args.part}")
+            output = solve(text)
+        except:
+            solution = s.Solution(args)
+            output = solution.input(filepath)
+            print(f"{filepath}: The solution to the puzzle is: {output}.")
 
         # Verify that the output is correct
         with open(f"{challenge_dir}/outputs/{args.part}/{filename.replace('.in', '.out')}") as file:
@@ -57,8 +64,15 @@ def run(args):
         filepath = f"{challenge_dir}/inputs/{filename}"
         print(f"{filepath}: Processing results...")
 
-        solution = s.Solution(args)
-        output = solution.input(filepath)
+        # Call relevant puzzle solver
+        try:
+            text = open(filepath).read().rstrip()
+            solve = getattr(s, f"part{args.part}")
+            output = solve(text)
+        except:
+            solution = s.Solution(args)
+            output = solution.input(filepath)
+            print(f"{filepath}: The solution to the puzzle is: {output}.")
 
         print(100*'=')
 
