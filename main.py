@@ -55,12 +55,13 @@ def run(args):
         output_path = (
             challenge_path / "outputs" / str(args.part) / f"{filename[:-3]}.out"
         )
-        correct_output = int(output_path.read_text().rstrip("\n"))
+        if output_path.exists():
+            correct_output = int(output_path.read_text().rstrip("\n"))
 
-        if output == correct_output:
-            print(f"{filepath}:\033[32m The solution is correct! \033[m")
-        else:
-            print(f"{filepath}:\033[31m The solution is incorrect. \033[m")
+            if output == correct_output:
+                print(f"{filepath}:\033[32m The solution is correct! \033[m")
+            else:
+                print(f"{filepath}:\033[31m The solution is incorrect. \033[m")
 
         print(100 * "=")
 
