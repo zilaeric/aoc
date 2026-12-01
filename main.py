@@ -74,7 +74,7 @@ def new(args):
         print(f"The path {challenge_path} already exists! Skipping the creation.")
         return
 
-    # Initiale year folder if not initialized yet
+    # Initialize year folder if not initialized yet
     year_path.mkdir(exist_ok=True)
     (year_path / "__init__.py").touch()
 
@@ -146,5 +146,5 @@ if __name__ == "__main__":
     args = parse_args()
     if args.command == "run":
         run(args)
-    if args.command == "new":
+    elif args.command == "new":
         new(args)
