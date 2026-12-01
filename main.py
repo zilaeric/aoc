@@ -43,7 +43,7 @@ def run(args):
 
         # Call relevant puzzle solver
         try:
-            text = filepath.read_text()
+            text = filepath.read_text().rstrip("\n")
             solve = getattr(solution, f"part{args.part}")
             output = solve(text)
             print(f"{filepath}: The solution to the puzzle is: {output}.")
@@ -55,7 +55,7 @@ def run(args):
         output_path = (
             challenge_path / "outputs" / str(args.part) / f"{filename[:-3]}.out"
         )
-        correct_output = int(output_path.read_text())
+        correct_output = int(output_path.read_text().rstrip("\n"))
 
         if output == correct_output:
             print(f"{filepath}:\033[32m The solution is correct! \033[m")
@@ -71,7 +71,7 @@ def run(args):
 
         # Call relevant puzzle solver
         try:
-            text = filepath.read_text()
+            text = filepath.read_text().rstrip("\n")
             solve = getattr(solution, f"part{args.part}")
             output = solve(text)
             print(f"{filepath}: The solution to the puzzle is: {output}.")
