@@ -7,9 +7,9 @@ from pathlib import Path
 
 class SolutionTemplate:
     def __init__(self, args):
-        self.part = args.part # Part of the challenge
-        self.loglevel = args.loglevel # Logging output flag {0: solution, 1: info, 2: debug}
-    
+        self.part = args.part  # Part of the challenge
+        self.loglevel = args.loglevel  # Logging output flag
+
     def input(self, filename: str) -> int:
         raise NotImplementedError()
 
@@ -33,6 +33,34 @@ def parse_args():
         help="challenge identifier (e.g. '4')",
     )
 
+    run_parser = subparsers.add_parser(
+        "run",
+        help="run a solution",
+    )
+    run_parser.add_argument(
+        "year",
+        type=str,
+        help="Advent of Code edition (e.g. '2025')",
+    )
+    run_parser.add_argument(
+        "challenge",
+        type=int,
+        help="challenge identifier (e.g. '4')",
+    )
+    run_parser.add_argument(
+        "part",
+        type=int,
+        choices=[1, 2],
+        help="part of challenge identifier (e.g. '1')",
+    )
+    run_parser.add_argument(
+        "-ll",
+        "--loglevel",
+        type=int,
+        required=False,
+        default=0,
+        help="logging level {'0': only solution, '1': info, '2': debug}",
+    )
 
     return parser.parse_args()
 
