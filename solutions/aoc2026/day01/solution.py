@@ -9,7 +9,7 @@ def parse(text: str) -> list[str]:
     """
     Count container IDs in a list and sort them from the most to least common.
 
-    :param text: List of container IDs.
+    :param text: List of container IDs
     :type text: str
     :return: Sorted
     :rtype: list[str]
@@ -26,9 +26,9 @@ def part1(text: str) -> int:
     """
     Find the three most common container IDs in a list and calculate their product.
 
-    :param text: List of container IDs.
+    :param text: List of container IDs
     :type text: str
-    :return: Product of the three most common container IDs.
+    :return: Product of the three most common container IDs
     :rtype: int
     """
     ids_sorted = parse(text)
@@ -40,9 +40,9 @@ def part2(text: str) -> int:
     """
     Find the three least common container IDs in a list and calculate their product.
 
-    :param text: List of container IDs.
+    :param text: List of container IDs
     :type text: str
-    :return: Product of the three least common container IDs.
+    :return: Product of the three least common container IDs
     :rtype: int
     """
     ids_sorted = parse(text)
