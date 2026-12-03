@@ -37,6 +37,6 @@ def test_example(module_name: str, part: int, input_path: Path):
     if solve is None:
         pytest.skip("old-style solution")
 
-    # Chock example output against expected output
-    input = input_path.read_text().rstrip("\n")
-    assert str(solve(input)) == output
+    # Check example output against expected output
+    input_text = input_path.read_text().rstrip("\n")
+    assert str(solve(input_text)) == output
