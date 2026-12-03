@@ -1,6 +1,7 @@
 import argparse
 import importlib
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -68,6 +69,28 @@ def parse_args():
         help="logging level {'0': only solution, '1': info, '2': debug}",
     )
 
+    test_parser = subparsers.add_parser(
+        "test",
+        help="test a solution",
+    )
+    test_parser.add_argument(
+        "year",
+        type=str,
+        help="Advent of Code edition (e.g. '2025')",
+    )
+    test_parser.add_argument(
+        "challenge",
+        type=int,
+        help="challenge identifier (e.g. '4')",
+    )
+    test_parser.add_argument(
+        "part",
+        nargs="?",
+        type=int,
+        choices=[1, 2],
+        help="part of challenge identifier (default: both parts)",
+    )
+
     return parser.parse_args()
 
 
@@ -113,9 +136,23 @@ def run(args):
         output = solver.input(filepath)
 
 
+def test(args):
+    import pytest
+
+    # Determine test cases to run from CLI arguments
+    selector = f"aoc{args.year}-day{args.challenge:02d}"
+    if args.part:
+        selector += f"-part{args.part}"
+
+    # Run all test cases
+    sys.exit(pytest.main(["-k", selector]))
+
+
 if __name__ == "__main__":
     args = parse_args()
-    if args.command == "run":
-        run(args)
-    elif args.command == "new":
+    if args.command == "new":
         new(args)
+    elif args.command == "run":
+        run(args)
+    elif args.command == "test":
+        test(args)
