@@ -1,7 +1,7 @@
 import argparse
 import importlib
-import os
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -54,12 +54,41 @@ def parse_args():
         help="part of challenge identifier (e.g. '1')",
     )
     run_parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default="private.in",
+        help="input file relative to the challenge folder (default: 'private.in')",
+    )
+    run_parser.add_argument(
         "-ll",
         "--loglevel",
         type=int,
         required=False,
         default=0,
         help="logging level {'0': only solution, '1': info, '2': debug}",
+    )
+
+    test_parser = subparsers.add_parser(
+        "test",
+        help="test a solution",
+    )
+    test_parser.add_argument(
+        "year",
+        type=str,
+        help="Advent of Code edition (e.g. '2025')",
+    )
+    test_parser.add_argument(
+        "challenge",
+        type=int,
+        help="challenge identifier (e.g. '4')",
+    )
+    test_parser.add_argument(
+        "part",
+        nargs="?",
+        type=int,
+        choices=[1, 2],
+        help="part of challenge identifier (default: both parts)",
     )
 
     return parser.parse_args()
@@ -80,7 +109,7 @@ def new(args):
 
     # Initialize challenge folder
     shutil.copytree("template", challenge_path)
-    (challenge_path / "inputs" / "private.in").touch()
+    (challenge_path / "private.in").touch()
 
     print(f"The folder at {challenge_path} has been created successfully!")
 
@@ -92,59 +121,38 @@ def run(args):
         f"solutions.aoc{args.year}.day{args.challenge:02d}.solution"
     )
 
-    # Process all input files from the /inputs/ directory
-    inputs = os.listdir(challenge_path / "inputs")
+    # Determine path of the file to run
+    filepath = challenge_path / args.path
+    print(f"{filepath}: Processing results...")
 
-    # Process all public inputs
-    for filename in filter(lambda i: "public" in i, inputs):
-        filepath = challenge_path / "inputs" / filename
-        print(f"{filepath}: Processing results...")
+    # Call relevant puzzle solver
+    try:
+        text = filepath.read_text().rstrip("\n")
+        solve = getattr(solution, f"part{args.part}")
+        output = solve(text)
+        print(f"{filepath}: The solution to the puzzle is: {output}.")
+    except:
+        solver = solution.Solution(args)
+        output = solver.input(filepath)
 
-        # Call relevant puzzle solver
-        try:
-            text = filepath.read_text().rstrip("\n")
-            solve = getattr(solution, f"part{args.part}")
-            output = solve(text)
-            print(f"{filepath}: The solution to the puzzle is: {output}.")
-        except:
-            solver = solution.Solution(args)
-            output = solver.input(filepath)
 
-        # Verify that the output is correct
-        output_path = (
-            challenge_path / "outputs" / str(args.part) / f"{filename[:-3]}.out"
-        )
-        if output_path.exists():
-            correct_output = int(output_path.read_text().rstrip("\n"))
+def test(args):
+    import pytest
 
-            if output == correct_output:
-                print(f"{filepath}:\033[32m The solution is correct! \033[m")
-            else:
-                print(f"{filepath}:\033[31m The solution is incorrect. \033[m")
+    # Determine test cases to run from CLI arguments
+    selector = f"aoc{args.year}-day{args.challenge:02d}"
+    if args.part:
+        selector += f"-part{args.part}"
 
-        print(100 * "=")
-
-    # Process all private inputs
-    for filename in filter(lambda i: "public" not in i, inputs):
-        filepath = challenge_path / "inputs" / filename
-        print(f"{filepath}: Processing results...")
-
-        # Call relevant puzzle solver
-        try:
-            text = filepath.read_text().rstrip("\n")
-            solve = getattr(solution, f"part{args.part}")
-            output = solve(text)
-            print(f"{filepath}: The solution to the puzzle is: {output}.")
-        except:
-            solver = solution.Solution(args)
-            output = solver.input(filepath)
-
-        print(100 * "=")
+    # Run all test cases
+    sys.exit(pytest.main(["-k", selector]))
 
 
 if __name__ == "__main__":
     args = parse_args()
-    if args.command == "run":
-        run(args)
-    elif args.command == "new":
+    if args.command == "new":
         new(args)
+    elif args.command == "run":
+        run(args)
+    elif args.command == "test":
+        test(args)
