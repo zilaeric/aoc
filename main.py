@@ -80,7 +80,7 @@ def new(args):
 
     # Initialize challenge folder
     shutil.copytree("template", challenge_path)
-    (challenge_path / "inputs" / "private.in").touch()
+    (challenge_path / "private.in").touch()
 
     print(f"The folder at {challenge_path} has been created successfully!")
 
