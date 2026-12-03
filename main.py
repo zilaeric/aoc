@@ -1,6 +1,5 @@
 import argparse
 import importlib
-import os
 import shutil
 from pathlib import Path
 
@@ -54,6 +53,13 @@ def parse_args():
         help="part of challenge identifier (e.g. '1')",
     )
     run_parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default="private.in",
+        help="input file relative to the challenge folder (default: 'private.in')",
+    )
+    run_parser.add_argument(
         "-ll",
         "--loglevel",
         type=int,
@@ -92,54 +98,19 @@ def run(args):
         f"solutions.aoc{args.year}.day{args.challenge:02d}.solution"
     )
 
-    # Process all input files from the /inputs/ directory
-    inputs = os.listdir(challenge_path / "inputs")
+    # Determine path of the file to run
+    filepath = challenge_path / args.path
+    print(f"{filepath}: Processing results...")
 
-    # Process all public inputs
-    for filename in filter(lambda i: "public" in i, inputs):
-        filepath = challenge_path / "inputs" / filename
-        print(f"{filepath}: Processing results...")
-
-        # Call relevant puzzle solver
-        try:
-            text = filepath.read_text().rstrip("\n")
-            solve = getattr(solution, f"part{args.part}")
-            output = solve(text)
-            print(f"{filepath}: The solution to the puzzle is: {output}.")
-        except:
-            solver = solution.Solution(args)
-            output = solver.input(filepath)
-
-        # Verify that the output is correct
-        output_path = (
-            challenge_path / "outputs" / str(args.part) / f"{filename[:-3]}.out"
-        )
-        if output_path.exists():
-            correct_output = int(output_path.read_text().rstrip("\n"))
-
-            if output == correct_output:
-                print(f"{filepath}:\033[32m The solution is correct! \033[m")
-            else:
-                print(f"{filepath}:\033[31m The solution is incorrect. \033[m")
-
-        print(100 * "=")
-
-    # Process all private inputs
-    for filename in filter(lambda i: "public" not in i, inputs):
-        filepath = challenge_path / "inputs" / filename
-        print(f"{filepath}: Processing results...")
-
-        # Call relevant puzzle solver
-        try:
-            text = filepath.read_text().rstrip("\n")
-            solve = getattr(solution, f"part{args.part}")
-            output = solve(text)
-            print(f"{filepath}: The solution to the puzzle is: {output}.")
-        except:
-            solver = solution.Solution(args)
-            output = solver.input(filepath)
-
-        print(100 * "=")
+    # Call relevant puzzle solver
+    try:
+        text = filepath.read_text().rstrip("\n")
+        solve = getattr(solution, f"part{args.part}")
+        output = solve(text)
+        print(f"{filepath}: The solution to the puzzle is: {output}.")
+    except:
+        solver = solution.Solution(args)
+        output = solver.input(filepath)
 
 
 if __name__ == "__main__":

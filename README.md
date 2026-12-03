@@ -28,12 +28,13 @@ python main.py new 2026 1
 ### Run a solution
 
 ```
-usage: main.py run [-h] [-ll LOGLEVEL] year challenge {1,2}
+usage: main.py run [-h] [-ll LOGLEVEL] year challenge {1,2} [path]
 
 positional arguments:
   year                  Advent of Code edition (e.g. '2025')
   challenge             challenge identifier (e.g. '4')
   {1,2}                 part of challenge identifier (e.g. '1')
+  path                  input file relative to the challenge folder (default: 'private.in')
 
 options:
   -h, --help            show this help message and exit
