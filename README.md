@@ -47,3 +47,21 @@ For example, to evaluate the "Day 3: Lobby - Part One" puzzle from Advent of Cod
 python main.py run 2025 3 1
 ```
 
+### Test a solution
+
+```
+usage: main.py test [-h] year challenge [{1,2}]
+
+positional arguments:
+  year        Advent of Code edition (e.g. '2025')
+  challenge   challenge identifier (e.g. '4')
+  {1,2}       part of challenge identifier (default: both parts)
+
+options:
+  -h, --help  show this help message and exit
+```
+
+For example, to test the solution of the "Day 3: Lobby - Part One" puzzle from Advent of Code 2025, run:
+```
+python main.py test 2025 3 1
+```
